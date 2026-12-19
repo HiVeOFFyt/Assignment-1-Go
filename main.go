@@ -4,7 +4,7 @@ import (
 	"bufio"
 	"os"
 
-	"github.com/HIVeOFFyt/Assignment-1-Go/library"
+	"github.com/HiVeOFFyt/Assignment-1-Go/library"
 )
 
 func main() {
