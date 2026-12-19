@@ -64,12 +64,27 @@ func (t Triangle) Perimeter() float64 {
 
 func PrintShapes() {
 	shapes := []Shape{
-		Rectangle{Width: 4, Height: 5},
+		Rectangle{Width: 3, Height: 4},
 		Circle{Radius: 3},
 		Square{Side: 4},
 		Triangle{SideA: 3, SideB: 4, SideC: 5},
 	}
 	for _, shape := range shapes {
-		fmt.Printf("%T: area %.2f, perimeter %.2f\n", shape, shape.Area(), shape.Perimeter())
+		fmt.Printf("%s area: %.2f perimeter: %.2f\n", shapeName(shape), shape.Area(), shape.Perimeter())
+	}
+}
+
+func shapeName(shape Shape) string {
+	switch shape.(type) {
+	case Rectangle:
+		return "Rectangle"
+	case Circle:
+		return "Circle"
+	case Square:
+		return "Square"
+	case Triangle:
+		return "Triangle"
+	default:
+		return "Unknown"
 	}
 }
