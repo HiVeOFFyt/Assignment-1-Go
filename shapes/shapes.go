@@ -43,3 +43,18 @@ func (s Square) Area() float64 {
 func (s Square) Perimeter() float64 {
 	return 4 * s.Side
 }
+
+type Triangle struct {
+	SideA float64
+	SideB float64
+	SideC float64
+}
+
+func (t Triangle) Area() float64 {
+	p := t.Perimeter() / 2
+	return math.Sqrt(p * (p - t.SideA) * (p - t.SideB) * (p - t.SideC))
+}
+
+func (t Triangle) Perimeter() float64 {
+	return t.SideA + t.SideB + t.SideC
+}
