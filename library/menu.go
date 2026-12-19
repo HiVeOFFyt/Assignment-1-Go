@@ -13,7 +13,7 @@ func (l *Library) RunMenu(scanner *bufio.Scanner) {
 		fmt.Println("2. Borrow")
 		fmt.Println("3. Return")
 		fmt.Println("4. List available")
-		fmt.Println("5. Back")
+		fmt.Println("0. Back")
 
 		choice, ok := readLine(scanner, "Choose an option: ")
 		if !ok {
@@ -22,8 +22,14 @@ func (l *Library) RunMenu(scanner *bufio.Scanner) {
 
 		switch choice {
 		case "1":
-			id, _ := readLine(scanner, "ID: ")
-			title, _ := readLine(scanner, "Title: ")
+			id, ok := readLine(scanner, "ID: ")
+			if !ok {
+				return
+			}
+			title, ok := readLine(scanner, "Title: ")
+			if !ok {
+				return
+			}
 			author, ok := readLine(scanner, "Author: ")
 			if !ok {
 				return
@@ -67,7 +73,7 @@ func (l *Library) RunMenu(scanner *bufio.Scanner) {
 			for _, book := range books {
 				fmt.Printf("%s: %s by %s\n", book.ID, book.Title, book.Author)
 			}
-		case "5":
+		case "0":
 			return
 		default:
 			fmt.Println("Unknown option")
@@ -75,7 +81,6 @@ func (l *Library) RunMenu(scanner *bufio.Scanner) {
 	}
 }
 
-// readLine prints the prompt and reads one line; ok is false when input ends.
 func readLine(scanner *bufio.Scanner, prompt string) (line string, ok bool) {
 	fmt.Print(prompt)
 	if !scanner.Scan() {
