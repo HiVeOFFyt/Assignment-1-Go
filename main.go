@@ -1,5 +1,14 @@
 package main
 
-func main() {
+import (
+	"bufio"
+	"os"
 
+	"github.com/HIVeOFFyt/Assignment-1-Go/library"
+)
+
+func main() {
+	scanner := bufio.NewScanner(os.Stdin)
+	lib := library.NewLibrary()
+	lib.RunMenu(scanner)
 }
