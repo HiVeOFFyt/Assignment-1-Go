@@ -2,23 +2,23 @@
 
 ## 1. Map for books, slice for transactions
 
-In `library/library.go` books are kept in a `map[string]Book`, so `AddBook` and `BorrowBook` find a book by its ID directly, in O(1) on average. In `bank/bank.go` transactions are kept in a `[]Transaction`, because `Deposit` and `Withdraw` need to keep the order of operations, and two identical deposits are allowed. If I swapped them, finding a book by ID would mean looping over the slice, O(n), and `AddBook` would need the same loop to check for duplicates. A map of transactions would lose their order, and it would need an artificial unique key, because identical operations would overwrite each other.
+In `library/library.go` books are in a `map[string]Book`, because in `BorrowBook` and `AddBook` we always look for a book by its `ID`, and a map does that right away. In `bank/bank.go` transactions are in a slice `[]Transaction`, because in `Deposit` and `Withdraw` the order of operations matters, and there can be identical deposits. If I swapped them, the library would have to go through the whole slice on every search. The bank would lose the order of transactions and could not keep duplicates.
 
 ## 2. A method that must have a pointer receiver
 
-`Deposit` in `bank/bank.go` must have the pointer receiver `(a *BankAccount)`. I checked it by removing the `*` (the "Deposit loses its star" experiment below). The deposit finished without an error and `go vet` printed nothing, but `GetBalance()` still returned 0 and `Transactions` stayed empty. With a value receiver Go passes a copy of the struct, so the changes are made to the copy and are lost when the method returns.
+The method `Deposit` in `bank/bank.go` must have the star: `(a *BankAccount)`. I checked it in the "Deposit loses its star" test: I removed the `*` and deposited money. There was no error, but `GetBalance()` stayed at 0.00 and the `Transactions` history was empty. Without the `*` Go passes a copy of the account into the method, and all changes are lost when it returns.
 
 ## 3. How ListEmployees prints the right details
 
-In `company/company.go` the map `c.employees` stores values of the interface type `Employee`, which has one method, `GetDetails() string`. `FullTimeEmployee` and `PartTimeEmployee` each implement `GetDetails()` in their own way. `ListEmployees` only calls `c.employees[id].GetDetails()`. The interface value remembers the concrete type inside it, so Go picks the right method at run time, and `ListEmployees` needs no type checks.
+In `company/company.go` the map `c.employees` holds values of the interface `Employee`, which has the method `GetDetails() string`. `FullTimeEmployee` and `PartTimeEmployee` each implement this method in their own way. In `ListEmployees()` I just call `c.employees[id].GetDetails()`, and Go itself knows whose version to call.
 
 ## 4. Change request: list available books in the order they were added
 
-I would add a field `order []string` to the `Library` struct in `library/library.go`, because iterating over a map has no fixed order. `AddBook` would do `l.order = append(l.order, book.ID)` after the duplicate check. `ListAvailableBooks` would loop over `l.order` instead of the map, take each book from `l.books[id]` and add it to the result if `!book.IsBorrowed`. `NewLibrary` can stay the same, because `append` works on a nil slice. `BorrowBook` and `ReturnBook` do not change either: the map still gives fast access by ID.
+In `library/library.go` I would add a field `order []string` to the `Library` struct and create it empty in `NewLibrary()`, because a map does not keep the order. In `AddBook`, after adding the book, I would do `l.order = append(l.order, book.ID)`. In `ListAvailableBooks`, instead of looping over the map, I would go through `l.order`, take the book from `l.books[id]` and add it to the result if `!book.IsBorrowed`.
 
 ## 5. Checkpoint
 
-It was a self-check, without a partner. `go run .` and `go vet ./...` passed, and the Library, Shapes and Bank checks worked as required. The clearest name was `validateAmount`, the least clear was `p` in `Triangle.Area`. During the checkpoint I made `ListEmployees` sort employees by ID (commit `acc3d05`), because map order changes between runs. After it I corrected `README.md`, which still said that the order can change. The full record is below.
+I did a self-check on my own, without a partner. `go run .` and `go vet ./...` were clean, and all checks for `Library`, `Shapes` and `Bank` worked as they should. The clearest name seemed to be `validateAmount`, and the worst one `p` in `Triangle.Area`. As a result of the checkpoint I added sorting of employees by ID in `ListEmployees()` (commit `acc3d05`) and corrected `README.md`.
 
 ## Checkpoint – week 2 practice, 20.12.2026
 
