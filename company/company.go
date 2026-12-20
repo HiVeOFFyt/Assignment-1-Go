@@ -1,6 +1,9 @@
 package company
 
-import "fmt"
+import (
+	"fmt"
+	"sort"
+)
 
 type Employee interface {
 	GetDetails() string
@@ -47,8 +50,15 @@ func (c *Company) AddEmployee(id uint64, e Employee) error {
 }
 
 func (c *Company) ListEmployees() {
-	for _, employee := range c.employees {
-		fmt.Println(employee.GetDetails())
+	ids := make([]uint64, 0, len(c.employees))
+	for id := range c.employees {
+		ids = append(ids, id)
+	}
+	sort.Slice(ids, func(i, j int) bool {
+		return ids[i] < ids[j]
+	})
+	for _, id := range ids {
+		fmt.Println(c.employees[id].GetDetails())
 	}
 }
 
