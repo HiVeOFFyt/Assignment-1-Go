@@ -75,7 +75,7 @@ func RunDemo() {
 	if err := company.AddEmployee(partTime.ID, partTime); err != nil {
 		fmt.Println("Error:", err)
 	}
-	// This ID is already taken, so AddEmployee returns an error.
+
 	if err := company.AddEmployee(duplicate.ID, duplicate); err != nil {
 		fmt.Println("Error:", err)
 	}

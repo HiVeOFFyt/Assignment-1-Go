@@ -64,7 +64,7 @@ Triangle area: 6.00 perimeter: 12.00
 ### 3. Company
 
 The demo tries to add a third employee with an ID that is already taken.
-The order of employees can change between runs because they are stored in a map.
+Employees are always listed in order of ID.
 
 ```
 --- Company ---
